@@ -5,31 +5,33 @@ import (
 	"padel-track/controllers"
 	"padel-track/models"
 	"padel-track/repository"
+	"padel-track/routes"
 	"padel-track/services"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	// 1. Database & Migration
 	db := config.ConnectDatabase()
-	db.AutoMigrate(&models.Product{})
+	db.AutoMigrate(&models.Product{}, &models.User{})
 
-	// Setup Layer
+	// 2. Setup Repository
 	productRepo := repository.NewProductRepository(db)
+	// userRepo := repository.NewUserRepository(db) // Siapkan untuk User nanti
+
+	// 3. Setup Service
 	productService := services.NewProductService(productRepo)
+	authService := services.NewAuthService()
+
+	// 4. Setup Controller
 	productController := controllers.NewProductController(productService)
 
-	// Router
+	// 5. Inisialisasi Gin & Routes
 	router := gin.Default()
+	
+	// Panggil fungsi setup router dari package routes
+	routes.SetupRouter(router, productController, authService)
 
-	// API Versioning (Standard Industri)
-	api := router.Group("/api/v1")
-	{
-		api.GET("/products", productController.GetProducts)
-		api.POST("/products", productController.CreateProduct)
-		api.PUT("/products/:id", productController.UpdateProduct)   
-    	api.DELETE("/products/:id", productController.DeleteProduct)
-	}
-
-	router.Run(":8080") // Jalankan di port 8080
+	router.Run(":8080")
 }
