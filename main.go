@@ -18,20 +18,23 @@ func main() {
 
 	// 2. Setup Repository
 	productRepo := repository.NewProductRepository(db)
-	// userRepo := repository.NewUserRepository(db) // Siapkan untuk User nanti
+	userRepo := repository.NewUserRepository(db)
 
 	// 3. Setup Service
+
 	productService := services.NewProductService(productRepo)
 	authService := services.NewAuthService()
+	userService := services.NewUserService(userRepo)
 
 	// 4. Setup Controller
 	productController := controllers.NewProductController(productService)
+	authController := controllers.NewAuthController(userService, authService)
 
 	// 5. Inisialisasi Gin & Routes
 	router := gin.Default()
 	
 	// Panggil fungsi setup router dari package routes
-	routes.SetupRouter(router, productController, authService)
+	routes.SetupRouter(router, productController, authController, authService)
 
 	router.Run(":8080")
 }

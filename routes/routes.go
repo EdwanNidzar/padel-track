@@ -11,15 +11,20 @@ import (
 // SetupRouter merakit semua rute aplikasi
 func SetupRouter(
 	router *gin.Engine,
-	productController controllers.ProductController, // Pastikan interface ini diekspor
+	productController controllers.ProductController,
+	authController controllers.AuthController,
 	authService services.AuthService,
 ) {
 	api := router.Group("/api/v1")
 	{
-		// Public Routes
+		// Auth Routes
+		api.POST("/register", authController.Register)
+		api.POST("/login", authController.Login)
+
+		// Product Routes (Public)
 		api.GET("/products", productController.GetProducts)
 
-		// Protected Routes (Butuh Login)
+		// Product Routes (Protected)
 		protected := api.Group("/")
 		protected.Use(middleware.AuthMiddleware(authService))
 		{
